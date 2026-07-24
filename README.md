@@ -12,7 +12,7 @@ A playful gambling simulation game where you spin a 2x2 slot machine and get mot
 
 ## How to play
 
-1. Open `https://rusiiik666.github.io/Motivation-Bet/` in any browser
+1. Open [Motivation Bet](https://rusiiik666.github.io/Motivation-Bet/) in any browser
 2. Set your bet amount
 3. Click **SPIN!**
 4. Read your fate
