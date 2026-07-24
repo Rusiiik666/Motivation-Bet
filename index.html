@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motivation Bet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3rem;
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 0 4px 0 #b8860b;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      font-size: 1rem;
+      margin-bottom: 25px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .slot-machine {
+      background: linear-gradient(145deg, #1a1a3e, #2a1a4e);
+      border-radius: 24px;
+      padding: 30px;
+      display: inline-block;
+      border: 3px solid #ffd700;
+      box-shadow: 0 0 60px rgba(255, 215, 0, 0.2), inset 0 0 30px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    .slot-machine::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      border-radius: 26px;
+      background: linear-gradient(45deg, #ffd700, #ff6b6b, #ffd700, #48dbfb, #ffd700);
+      background-size: 400% 400%;
+      z-index: -1;
+      animation: gradientBorder 3s ease infinite;
+    }
+
+    @keyframes gradientBorder {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 100px);
+      grid-template-rows: repeat(2, 100px);
+      gap: 10px;
+      padding: 20px;
+      background: radial-gradient(ellipse at center, #2d1b4e, #1a0e2e);
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(145deg, #3a2a5a, #2a1a4a);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      transition: all 0.15s ease;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cell.spinning {
+      animation: spinTile 0.1s ease infinite;
+    }
+
+    @keyframes spinTile {
+      0% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+      100% { transform: scaleY(0.3); }
+    }
+
+    .cell.win-highlight {
+      animation: winPulse 0.5s ease infinite alternate;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    }
+
+    @keyframes winPulse {
+      0% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+      100% { transform: scale(1.1); box-shadow: 0 0 30px rgba(255, 215, 0, 0.9); }
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .bet-control {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+
+    .bet-control input {
+      width: 80px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid #ffd700;
+      background: #2a1a4a;
+      color: #ffd700;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .bet-control input:focus {
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+    }
+
+    .btn-spin {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      padding: 15px 60px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(145deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      box-shadow: 0 6px 0 #c0392b, 0 8px 20px rgba(238, 90, 36, 0.4);
+    }
+
+    .btn-spin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #c0392b, 0 12px 30px rgba(238, 90, 36, 0.5);
+    }
+
+    .btn-spin:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #c0392b;
+    }
+
+    .btn-spin:disabled {
+      opacity: 0.6;
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #c0392b;
+      cursor: not-allowed;
+    }
+
+    .balance {
+      color: #fff;
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+    }
+
+    .balance span {
+      color: #ffd700;
+      font-weight: 900;
+      font-size: 1.4rem;
+    }
+
+    .footer {
+      margin-top: 20px;
+      color: #555;
+      font-size: 0.8rem;
+    }
+
+    .confetti-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .stats {
+      display: flex;
+      gap: 30px;
+      color: #aaa;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .stats span { color: #fff; font-weight: 700; }
+    .stats .wins-count { color: #ffd700; }
+    .stats .losses-count { color: #ff6b6b; }
+
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .overlay-box {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      padding: 30px 50px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 80vw;
+      animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    .overlay-box.win {
+      background: linear-gradient(135deg, rgba(255,215,0,0.95), rgba(255,165,0,0.95));
+      color: #1a0e2e;
+      border: 3px solid #fff;
+    }
+
+    .overlay-box.lose {
+      background: linear-gradient(135deg, rgba(255,50,50,0.95), rgba(150,0,0,0.95));
+      color: #fff;
+      border: 3px solid #ff6b6b;
+    }
+
+    .refill-btn {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      border: none;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #ffd700;
+      font-family: 'Fredoka One', cursive;
+      font-size: 3rem;
+      cursor: pointer;
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .refill-btn span {
+      font-size: 1.2rem;
+      color: #aaa;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .refill-btn:hover {
+      background: linear-gradient(135deg, #1a1540, #3f2a7a, #2f1a45);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎰 MOTIVATION BET</h1>
+    <div class="subtitle">Spin and find your fate</div>
+
+    <div class="stats">
+      <div>Wins: <span class="wins-count" id="winsCount">0</span></div>
+      <div>Losses: <span class="losses-count" id="lossesCount">0</span></div>
+    </div>
+
+    <div class="slot-machine">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="controls">
+      <div class="balance">Balance: <span id="balance">1000</span> 💰</div>
+      <div class="bet-control">
+        <span>Bet:</span>
+        <input type="number" id="betAmount" value="10" min="1" max="1000">
+        <button class="btn-spin" id="spinBtn">SPIN!</button>
+      </div>
+    </div>
+
+    <div class="message" id="message">
+      <div class="message-text" id="messageText" style="color:#aaa;font-size:1rem">Press "SPIN!" to start</div>
+    </div>
+
+    <div class="footer">Motivation Bet &copy; 2026 — risk for inspiration</div>
+  </div>
+
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <button class="refill-btn" id="refillBtn">
+    💰 REFILL BALANCE 💰
+    <span>Tap to get 1000 coins</span>
+  </button>
+
+  <script>
+    const ROWS = 2;
+    const COLS = 2;
+
+    const SYMBOLS = ['🍎', '🍇', '🍊', '🍋', '🍉', '🍓', '🍬', '🍭', '⭐', '💎'];
+
+    const WIN_PHRASES = [
+      "🔥 You're unstoppable! The world is at your feet!",
+      "💪 Genius! Keep it up — you're on the right track!",
+      "🚀 You were made for great things!",
+      "🌟 Today is your day — catch the luck!",
+      "🏆 Champion! You can do anything!",
+      "⚡ Your energy is inspiring!",
+      "👑 King of luck! Master of fate!",
+      "✨ You proved the impossible is possible!",
+      "🎯 Bullseye! You're on top!",
+      "🌈 Smile, today everything is yours!",
+      "💎 You're priceless! No one compares!",
+      "🎉 Congratulations! You deserve the best!",
+      "⭐ You shine brighter than any star!",
+      "🏅 Another victory — you're magnificent!",
+      "💥 Absolute legend!",
+      "🎊 Jackpot of motivation! Take it all!"
+    ];
+
+    const LOSE_PHRASES = [
+      "😔 No luck... But this is just a step to success!",
+      "💀 This time luck isn't on your side.",
+      "🌧️ Defeat is just a lesson in disguise.",
+      "😬 Oops... Maybe not today?",
+      "💔 Luck is a fickle lady.",
+      "🥀 One more try — and it'll work out!",
+      "😰 Don't worry, Fortune is fickle.",
+      "📉 Bet didn't hit. Try again!",
+      "🤡 Looks like someone overestimated their luck...",
+      "😭 Tears won't help, but you can try again.",
+      "🎭 Life's a game, and you're losing right now.",
+      "💀 Luck is on vacation today.",
+      "🥴 So close! Next time for sure.",
+      "😤 Angry? Great — anger leads to wins!",
+      "👻 Boo! Scared? Should've won instead!",
+      "🫠 Your hope is melting... along with your balance.",
+      "😈 Fate's a villain today.",
+      "🤷 It happens. Get up and move on.",
+      "🫡 Stay strong, soldier! This is temporary.",
+      "😵 Looks like luck went on a bender."
+    ];
+
+    let gridData = [];
+    let gridEls = [];
+    let balance = 1000;
+    let wins = 0;
+    let losses = 0;
+    let isSpinning = false;
+
+    const gridEl = document.getElementById('grid');
+    const messageText = document.getElementById('messageText');
+    const spinBtn = document.getElementById('spinBtn');
+    const balanceEl = document.getElementById('balance');
+    const betInput = document.getElementById('betAmount');
+    const winsCount = document.getElementById('winsCount');
+    const lossesCount = document.getElementById('lossesCount');
+    const confettiContainer = document.getElementById('confettiContainer');
+    const refillBtn = document.getElementById('refillBtn');
+
+    function initGrid() {
+      gridEl.innerHTML = '';
+      gridData = [];
+      gridEls = [];
+      for (let r = 0; r < ROWS; r++) {
+        gridData[r] = [];
+        gridEls[r] = [];
+        for (let c = 0; c < COLS; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          gridEl.appendChild(cell);
+          gridEls[r][c] = cell;
+          gridData[r][c] = '';
+        }
+      }
+    }
+
+    function randomSymbol() {
+      return SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+    }
+
+    function fillGrid() {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const sym = randomSymbol();
+          gridData[r][c] = sym;
+          gridEls[r][c].textContent = sym;
+          gridEls[r][c].className = 'cell';
+        }
+      }
+    }
+
+    function updateBalance() {
+      balanceEl.textContent = balance;
+      if (balance <= 0) {
+        spinBtn.disabled = true;
+        refillBtn.style.display = 'flex';
+      }
+    }
+
+    function getRandomPhrase(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function showConfetti() {
+      const colors = ['#ffd700', '#ff6b6b', '#48dbfb', '#ff9ff3', '#feca57', '#54a0ff', '#5f27cd'];
+      for (let i = 0; i < 80; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-10px';
+        el.style.width = (Math.random() * 8 + 4) + 'px';
+        el.style.height = (Math.random() * 8 + 4) + 'px';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        el.style.animationDelay = (Math.random() * 0.5) + 's';
+        confettiContainer.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      }
+    }
+
+    function showOverlay(text, isWin) {
+      const existing = document.querySelector('.overlay');
+      if (existing) existing.remove();
+
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay';
+      const box = document.createElement('div');
+      box.className = isWin ? 'overlay-box win' : 'overlay-box lose';
+      box.textContent = text;
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+
+      setTimeout(() => overlay.remove(), 3000);
+    }
+
+    function finishRound(bet, isWin, multiplier) {
+      if (isWin) {
+        const sym = randomSymbol();
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            gridData[r][c] = sym;
+            gridEls[r][c].textContent = sym;
+            gridEls[r][c].classList.add('win-highlight');
+          }
+        }
+        const winAmount = bet * multiplier;
+        balance += winAmount;
+        wins++;
+        winsCount.textContent = wins;
+        showConfetti();
+        showOverlay(getRandomPhrase(WIN_PHRASES) + ' (+' + winAmount + '💰)', true);
+        setTimeout(() => {
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              gridEls[r][c].classList.remove('win-highlight');
+            }
+          }
+        }, 3000);
+      } else {
+        losses++;
+        lossesCount.textContent = losses;
+        showOverlay(getRandomPhrase(LOSE_PHRASES), false);
+      }
+
+      updateBalance();
+      isSpinning = false;
+      spinBtn.disabled = false;
+    }
+
+    function spin() {
+      if (isSpinning) return;
+      const bet = parseInt(betInput.value);
+      if (bet > balance) {
+        showOverlay('😅 Not enough balance! The bet exceeds your balance.', false);
+        return;
+      }
+      if (bet <= 0) {
+        showOverlay('🤨 Bet must be positive!', false);
+        return;
+      }
+
+      isSpinning = true;
+      spinBtn.disabled = true;
+      balance -= bet;
+      updateBalance();
+
+      const r = Math.random() * 100;
+      let isWin, multiplier;
+
+      if (r < 10) {
+        isWin = true;
+        multiplier = 6;
+      } else if (r < 40) {
+        isWin = true;
+        multiplier = 3;
+      } else {
+        isWin = false;
+        multiplier = 0;
+      }
+
+      let spinCount = 0;
+      const maxSpins = 12;
+
+      function spinStep() {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const sym = randomSymbol();
+            gridData[r][c] = sym;
+            gridEls[r][c].textContent = sym;
+            gridEls[r][c].classList.add('spinning');
+          }
+        }
+        spinCount++;
+
+        if (spinCount < maxSpins) {
+          setTimeout(spinStep, 80 + spinCount * 15);
+        } else {
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              gridEls[r][c].classList.remove('spinning');
+            }
+          }
+          finishRound(bet, isWin, multiplier);
+        }
+      }
+
+      spinStep();
+    }
+
+    refillBtn.addEventListener('click', function() {
+      balance += 1000;
+      refillBtn.style.display = 'none';
+      spinBtn.disabled = false;
+      updateBalance();
+      showOverlay('💰 Balance refilled! +1000 coins', true);
+    });
+
+    spinBtn.addEventListener('click', spin);
+
+    initGrid();
+    fillGrid();
+  </script>
+</body>
+</html>
